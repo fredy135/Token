@@ -1,0 +1,59 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<body class="bg-light">
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>Historial de Auditoría</h3>
+        <a href="/index" class="btn btn-sm btn-success">Nuevo Registro</a>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-info">
+            <strong>Token generado:</strong> <code>{{ message }}</code>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="card shadow">
+        <table class="table table-striped mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Fecha</th>
+                    <th>Etiqueta</th>
+                    <th>Token</th>
+                    <th>Estado</th>
+                    <th>Auditoría (Acción - IP)</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in msgs %}
+                <tr>
+                    <td>{{ m.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>{{ m.label }}</td>
+                    <td><code>{{ m.token.token_string if m.token else '-' }}</code></td>
+                    <td>{{ m.status }}</td>
+                    <td>
+                        {% for log in m.logs %}
+                        <div class="small border-bottom">
+                            {{ log.action }} - {{ log.info }} ({{ log.timestamp.strftime('%H:%M:%S') }})
+                        </div>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% if m.status == 'Activo' %}
+                        <a href="/eliminar/{{ m.id }}" class="btn btn-sm btn-danger">Inactivar</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-3 text-center">
+        <a href="/logout" class="text-danger">Cerrar Sesión</a>
+    </div>
+</div>
+</body>
